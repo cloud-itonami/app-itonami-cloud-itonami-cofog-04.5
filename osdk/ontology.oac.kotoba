@@ -1,0 +1,122 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-cloud-itonami-cofog-04.5
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.roadbridgeinspectionrobotics.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-cloud-itonami-cofog-04.5")
+  (:iri-base "https://itonami.cloud/ns/road-bridge-inspection-robotics#")
+
+  (class :road-bridge-inspection-robotics/InfrastructureAsset
+    (:extends [:kotoba/Resource])
+    (:implements [:road-bridge-inspection-robotics/DomainGovernedArtifact])
+    (:primary-key :road-bridge-inspection-robotics/entityId)
+    (:required [:road-bridge-inspection-robotics/entityId :road-bridge-inspection-robotics/assetCode :road-bridge-inspection-robotics/assetType :road-bridge-inspection-robotics/lengthMeters :road-bridge-inspection-robotics/lastInspectionDate :road-bridge-inspection-robotics/isActive])
+    (:invariant "Every InfrastructureAsset must have at least one GovernanceDecision before any InspectionOperation targeting it may be approved; propose-onl")
+    (:meaning "governor"))
+
+  (class :road-bridge-inspection-robotics/InspectionRecord
+    (:extends [:kotoba/Resource])
+    (:implements [:road-bridge-inspection-robotics/DomainGovernedArtifact])
+    (:primary-key :road-bridge-inspection-robotics/entityId)
+    (:required [:road-bridge-inspection-robotics/entityId :road-bridge-inspection-robotics/scanTimestamp :road-bridge-inspection-robotics/defectCount :road-bridge-inspection-robotics/severityScore :road-bridge-inspection-robotics/robotId :road-bridge-inspection-robotics/isEscalated])
+    (:invariant "InspectionRecord entries are append-only; no mutation or deletion of existing records is permitted once written to the ledger.")
+    (:meaning "store"))
+
+  (class :road-bridge-inspection-robotics/GovernanceDecision
+    (:extends [:kotoba/Resource])
+    (:implements [:road-bridge-inspection-robotics/DomainGovernedArtifact])
+    (:primary-key :road-bridge-inspection-robotics/entityId)
+    (:required [:road-bridge-inspection-robotics/entityId :road-bridge-inspection-robotics/decisionCode :road-bridge-inspection-robotics/rationale :road-bridge-inspection-robotics/confidenceScore :road-bridge-inspection-robotics/decidedAt :road-bridge-inspection-robotics/requiresHumanApproval])
+    (:invariant "An InspectionOperation may only be proposed by a RobotRegistryEntry whose calibrationDate is within 90 days and capabilityScore exceeds 0.7.")
+    (:meaning "advisor"))
+
+  (class :road-bridge-inspection-robotics/InspectionOperation
+    (:extends [:kotoba/Resource])
+    (:implements [:road-bridge-inspection-robotics/DomainGovernedArtifact])
+    (:primary-key :road-bridge-inspection-robotics/entityId)
+    (:required [:road-bridge-inspection-robotics/entityId :road-bridge-inspection-robotics/operationType :road-bridge-inspection-robotics/proposedAt :road-bridge-inspection-robotics/effectClass :road-bridge-inspection-robotics/priorityRank :road-bridge-inspection-robotics/isApproved])
+    (:invariant "InspectionPhase transitions must follow the canonical StateGraph order (intake → advise → govern → decide → commit|hold); no phase may be sk")
+    (:meaning "governor"))
+
+  (class :road-bridge-inspection-robotics/InspectionPhase
+    (:extends [:kotoba/Resource])
+    (:implements [:road-bridge-inspection-robotics/DomainGovernedArtifact])
+    (:primary-key :road-bridge-inspection-robotics/entityId)
+    (:required [:road-bridge-inspection-robotics/entityId :road-bridge-inspection-robotics/phaseName :road-bridge-inspection-robotics/enteredAt :road-bridge-inspection-robotics/exitedAt :road-bridge-inspection-robotics/isTerminal :road-bridge-inspection-robotics/sequenceIndex])
+    (:invariant "Any InspectionRecord with severityScore ≥ 0.85 must automatically trigger an escalate-structural-concern GovernanceDecision with requiresHum")
+    (:meaning "physics"))
+
+  (class :road-bridge-inspection-robotics/RobotRegistryEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:road-bridge-inspection-robotics/DomainGovernedArtifact])
+    (:primary-key :road-bridge-inspection-robotics/entityId)
+    (:required [:road-bridge-inspection-robotics/entityId :road-bridge-inspection-robotics/robotSerial :road-bridge-inspection-robotics/calibrationDate :road-bridge-inspection-robotics/capabilityScore :road-bridge-inspection-robotics/isDeployed :road-bridge-inspection-robotics/assignedRegion])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A registry record for an inspection robot unit, tracking capability profile, calibration state, and deployment assignment."))
+
+  (relation :road-bridge-inspection-robotics/assetHasInspectionRecords
+    (:from :road-bridge-inspection-robotics/InfrastructureAsset)
+    (:to :road-bridge-inspection-robotics/InspectionRecord)
+    (:foreign-key :road-bridge-inspection-robotics/entityId))
+
+  (relation :road-bridge-inspection-robotics/inspectionRecordDroveGovernanceDecision
+    (:from :road-bridge-inspection-robotics/InspectionRecord)
+    (:to :road-bridge-inspection-robotics/GovernanceDecision)
+    (:foreign-key :road-bridge-inspection-robotics/entityId))
+
+  (relation :road-bridge-inspection-robotics/governanceDecisionAuthorizesOperation
+    (:from :road-bridge-inspection-robotics/GovernanceDecision)
+    (:to :road-bridge-inspection-robotics/InspectionOperation)
+    (:foreign-key :road-bridge-inspection-robotics/entityId))
+
+  (relation :road-bridge-inspection-robotics/operationTraversesPhase
+    (:from :road-bridge-inspection-robotics/InspectionOperation)
+    (:to :road-bridge-inspection-robotics/InspectionPhase)
+    (:foreign-key :road-bridge-inspection-robotics/entityId))
+
+  (relation :road-bridge-inspection-robotics/robotRegistryEntryPerformedScan
+    (:from :road-bridge-inspection-robotics/RobotRegistryEntry)
+    (:to :road-bridge-inspection-robotics/InspectionRecord)
+    (:foreign-key :road-bridge-inspection-robotics/entityId))
+
+  (action :road-bridge-inspection-robotics/log-inspection-scan
+    (:target :road-bridge-inspection-robotics/InspectionRecord)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Appends a new append-only audit-ledger entry recording robot-sensed pavement-defect or structural-scan data for an infrastructure asset."))
+
+  (action :road-bridge-inspection-robotics/propose-structural-scan
+    (:target :road-bridge-inspection-robotics/InspectionOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submits a propose-only structural-scan operation through the InspectionAdvisor for governor evaluation."))
+
+  (action :road-bridge-inspection-robotics/escalate-structural-concern
+    (:target :road-bridge-inspection-robotics/GovernanceDecision)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Flags a governance decision for human-approval interrupt when the governor detects a structural safety concern above threshold."))
+
+  (action :road-bridge-inspection-robotics/schedule-reinspection
+    (:target :road-bridge-inspection-robotics/InspectionOperation)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Proposes a follow-up reinspection operation for an infrastructure asset based on prior scan severity scores."))
+
+  (action :road-bridge-inspection-robotics/advance-inspection-phase
+    (:target :road-bridge-inspection-robotics/InspectionPhase)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Transitions the langgraph-clj StateGraph workflow to the next phase (intake → advise → govern → decide → commit/hold)."))
+
+  (action :road-bridge-inspection-robotics/register-robot-unit
+    (:target :road-bridge-inspection-robotics/RobotRegistryEntry)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Adds a new inspection robot to the registry with capability profile, calibration state, and regional deployment assignment."))
+
+)
