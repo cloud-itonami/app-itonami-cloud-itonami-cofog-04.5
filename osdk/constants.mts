@@ -1,11 +1,33 @@
 export const REPO_FULL_NAME = "cloud-itonami/app-itonami-cloud-itonami-cofog-04.5" as const;
 export const ONTOLOGY_RID = "ri.ontology.main.ontology.cloud-itonami-app-itonami-cloud-itonami-cofog-04-v1" as const;
-export const ONTOLOGY_NAMESPACE = "cloud.itonami.roadbridgeinspectionrobotics" as const;
+export const ONTOLOGY_NAMESPACE = "cloud.itonami.cofog045" as const;
 export const ONTOLOGY_API_NAME = "cloudItonamiAppItonamiCloudItonamiCofog045" as const;
-export const ONTOLOGY_DISPLAY_NAME = "Infrastructure Inspection Robotics Ontology" as const;
-export const ONTOLOGY_SUMMARY = "Governor-gated ontology for an independent road and bridge inspection contractor where a robot performs pavement-defect and structural scans under propose-only coordination with auditable infrastructu" as const;
-export const INTERFACE_API_NAME = "DomainGovernedArtifact" as const;
-export const SDK_PACKAGE_NAME = "@itonami/road-bridge-inspection-robotics-osdk/1" as const;
+export const ONTOLOGY_DISPLAY_NAME = "COFOG-04.5 Canonical Taxonomy" as const;
+export const ONTOLOGY_SUMMARY = "COFOG-04.5: cloud-itonami-cofog-04.5" as const;
+export const INTERFACE_API_NAME = "gov.DomainGovernedArtifact" as const;
+export const CROSS_ONTOLOGY_MODE = true as const;
+export const ONTOLOGY_VERIFICATION_STATE = "confirmed" as const;
+export const CANONICAL_PARENT_OBJECT = "oac.BunruiTaikeiScheme" as const;
+export const CANONICAL_PARENT_INTERFACE = "oac.ContentAddressedArtifact" as const;
+export const IMPORTED_ONTOLOGY_REFS = ["west-manifest.governance-core (gov.DomainGovernedArtifact, gov.RepositoryAnchor)","itonami.oac.keisan.shushu (oac.BunruiTaikeiScheme)"] as const;
+export const CROSS_ONTOLOGY_LINKS = [
+  {
+    "apiName": "cofog045ToRepositoryAnchor",
+    "fromObject": "Cofog045SchemeEntry",
+    "targetObject": "gov.RepositoryAnchor",
+    "targetOntology": "west-manifest.governance-core",
+    "foreignKey": "repositoryAnchorId"
+  },
+  {
+    "apiName": "cofog045ToCanonicalParent",
+    "fromObject": "Cofog045SchemeEntry",
+    "targetObject": "oac.BunruiTaikeiScheme",
+    "targetOntology": "itonami.oac.keisan.shushu",
+    "foreignKey": "canonicalTargetId"
+  }
+] as const;
+export const MD_DOCS_INDEXED = 9 as const;
+export const SDK_PACKAGE_NAME = "@itonami/cofog-04-5-osdk/1" as const;
 export const GREEN_CROSS_ADR = "ADR-2608130100" as const;
 export const CREDENTIAL_CARDS_ADR = "ADR-0093" as const;
 export const RESERVED_YATAVERSE_PORT = 8788 as const;
@@ -17,37 +39,23 @@ export const GOVERNANCE_STATUSES = ["admitted", "passed", "recorded", "blocked"]
 export type GovernanceStatus = (typeof GOVERNANCE_STATUSES)[number];
 
 export const OBJECT_TYPE_PRIMARY_KEYS = {
-  "InfrastructureAsset": "entityId",
-  "InspectionRecord": "entityId",
-  "GovernanceDecision": "entityId",
-  "InspectionOperation": "entityId",
-  "InspectionPhase": "entityId",
-  "RobotRegistryEntry": "entityId"
+  "Cofog045SchemeEntry": "schemeEntryId",
+  "Cofog045ConceptNode": "conceptNodeId",
+  "Cofog045CrosswalkEdge": "crosswalkEdgeId",
+  "Cofog045Receipt": "receiptId"
 } as const;
 export const ACTION_BINDINGS = {
-  "log-inspection-scan": {
-    "objectType": "InspectionRecord",
-    "primaryKey": "entityId"
+  "confirm-taxonomy-scheme": {
+    "objectType": "Cofog045SchemeEntry",
+    "primaryKey": "schemeEntryId"
   },
-  "propose-structural-scan": {
-    "objectType": "InspectionOperation",
-    "primaryKey": "entityId"
+  "register-concept-node": {
+    "objectType": "Cofog045ConceptNode",
+    "primaryKey": "conceptNodeId"
   },
-  "escalate-structural-concern": {
-    "objectType": "GovernanceDecision",
-    "primaryKey": "entityId"
-  },
-  "schedule-reinspection": {
-    "objectType": "InspectionOperation",
-    "primaryKey": "entityId"
-  },
-  "advance-inspection-phase": {
-    "objectType": "InspectionPhase",
-    "primaryKey": "entityId"
-  },
-  "register-robot-unit": {
-    "objectType": "RobotRegistryEntry",
-    "primaryKey": "entityId"
+  "record-crosswalk-edge": {
+    "objectType": "Cofog045CrosswalkEdge",
+    "primaryKey": "crosswalkEdgeId"
   }
 } as const;
 export type ActionApiName = keyof typeof ACTION_BINDINGS;

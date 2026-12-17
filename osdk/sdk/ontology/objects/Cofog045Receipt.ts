@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { InspectionRecord } from './InspectionRecord.js';
+import type { Cofog045SchemeEntry } from './Cofog045SchemeEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -15,38 +15,34 @@ import type {
   SingleLinkAccessor as $SingleLinkAccessor,
 } from '@osdk/client';
 
-export namespace InfrastructureAsset {
+export namespace Cofog045Receipt {
   export type PropertyKeys =
-    | 'assetCode'
-    | 'assetType'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
-    | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isActive'
-    | 'lastInspectionDate'
-    | 'lengthMeters'
+    | 'ontologyVerificationState'
+    | 'receiptId'
+    | 'repositoryAnchorId'
+    | 'rootCid'
+    | 'schemeEntryId'
+    | 'storageBackend'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'verifiedAt';
 
   export interface Links {
-    readonly inspectionRecords: InspectionRecord.ObjectSet;
+    readonly schemeEntry: $SingleLinkAccessor<Cofog045SchemeEntry>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AssetCode'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assetCode: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'AssetType'
-     */
-    readonly assetType: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -62,12 +58,6 @@ export namespace InfrastructureAsset {
     /**
      *   property status: active
      *
-     *   display name: 'EntityId'
-     */
-    readonly entityId: $PropType['string'];
-    /**
-     *   property status: active
-     *
      *   display name: 'ExecutionMode'
      */
     readonly executionMode: $PropType['string'] | undefined;
@@ -80,21 +70,39 @@ export namespace InfrastructureAsset {
     /**
      *   property status: active
      *
-     *   display name: 'IsActive'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isActive: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'LastInspectionDate'
+     *   display name: 'ReceiptId'
      */
-    readonly lastInspectionDate: $PropType['timestamp'] | undefined;
+    readonly receiptId: $PropType['string'];
     /**
      *   property status: active
      *
-     *   display name: 'LengthMeters'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly lengthMeters: $PropType['double'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RootCid'
+     */
+    readonly rootCid: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SchemeEntryId'
+     */
+    readonly schemeEntryId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'StorageBackend'
+     */
+    readonly storageBackend: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,38 +115,44 @@ export namespace InfrastructureAsset {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'VerifiedAt'
+     */
+    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
-  export interface ObjectSet extends $ObjectSet<InfrastructureAsset, InfrastructureAsset.ObjectSet> {}
+  export interface ObjectSet extends $ObjectSet<Cofog045Receipt, Cofog045Receipt.ObjectSet> {}
 
   export type OsdkInstance<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof InfrastructureAsset.Props = keyof InfrastructureAsset.Props,
-  > = $Osdk.Instance<InfrastructureAsset, OPTIONS, K>;
+    K extends keyof Cofog045Receipt.Props = keyof Cofog045Receipt.Props,
+  > = $Osdk.Instance<Cofog045Receipt, OPTIONS, K>;
 
   /** @deprecated use OsdkInstance */
   export type OsdkObject<
     OPTIONS extends never | '$rid' = never,
-    K extends keyof InfrastructureAsset.Props = keyof InfrastructureAsset.Props,
+    K extends keyof Cofog045Receipt.Props = keyof Cofog045Receipt.Props,
   > = OsdkInstance<OPTIONS, K>;
 }
 
-export interface InfrastructureAsset extends $ObjectTypeDefinition {
+export interface Cofog045Receipt extends $ObjectTypeDefinition {
   osdkMetadata: typeof $osdkMetadata;
   type: 'object';
-  apiName: 'InfrastructureAsset';
-  primaryKeyApiName: 'entityId';
+  apiName: 'Cofog045Receipt';
+  primaryKeyApiName: 'receiptId';
   primaryKeyType: 'string';
   __DefinitionMetadata?: {
-    objectSet: InfrastructureAsset.ObjectSet;
-    props: InfrastructureAsset.Props;
-    linksType: InfrastructureAsset.Links;
-    strictProps: InfrastructureAsset.StrictProps;
-    requiredProps: 'entityId';
-    apiName: 'InfrastructureAsset';
-    description: 'A road segment, bridge, or other civil-structure asset under inspection scope for the contractor.';
-    displayName: 'Infrastructure Asset';
+    objectSet: Cofog045Receipt.ObjectSet;
+    props: Cofog045Receipt.Props;
+    linksType: Cofog045Receipt.Links;
+    strictProps: Cofog045Receipt.StrictProps;
+    requiredProps: 'receiptId';
+    apiName: 'Cofog045Receipt';
+    description: 'Content-addressed CARv2 / B2 persistence receipt for COFOG-04.5.';
+    displayName: 'COFOG-04.5 Yataverse Receipt';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,30 +160,24 @@ export interface InfrastructureAsset extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      inspectionRecords: $ObjectMetadata.Link<InspectionRecord, true>;
+      schemeEntry: $ObjectMetadata.Link<Cofog045SchemeEntry, false>;
     };
     pluralDisplayName: '';
-    primaryKeyApiName: 'entityId';
+    primaryKeyApiName: 'receiptId';
     primaryKeyType: 'string';
     properties: {
       /**
        *   property status: active
        *
-       *   display name: 'AssetCode'
+       *   display name: 'CanonicalTargetId'
        */
-      assetCode: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'AssetType'
-       */
-      assetType: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -185,12 +193,6 @@ export interface InfrastructureAsset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntityId'
-       */
-      entityId: $PropertyDef<'string', 'non-nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'ExecutionMode'
        */
       executionMode: $PropertyDef<'string', 'nullable', 'single'>;
@@ -203,21 +205,39 @@ export interface InfrastructureAsset extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsActive'
+       *   display name: 'OntologyVerificationState'
        */
-      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LastInspectionDate'
+       *   display name: 'ReceiptId'
        */
-      lastInspectionDate: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      receiptId: $PropertyDef<'string', 'non-nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'LengthMeters'
+       *   display name: 'RepositoryAnchorId'
        */
-      lengthMeters: $PropertyDef<'double', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RootCid'
+       */
+      rootCid: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SchemeEntryId'
+       */
+      schemeEntryId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'StorageBackend'
+       */
+      storageBackend: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,22 +250,28 @@ export interface InfrastructureAsset extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'VerifiedAt'
+       */
+      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
-    rid: 'ri.InfrastructureAsset';
+    rid: 'ri.Cofog045Receipt';
     status: 'ACTIVE';
-    titleProperty: 'entityId';
+    titleProperty: 'receiptId';
     type: 'object';
     visibility: undefined;
   };
 }
 
-export const InfrastructureAsset = {
+export const Cofog045Receipt = {
   type: 'object',
-  apiName: 'InfrastructureAsset',
+  apiName: 'Cofog045Receipt',
   osdkMetadata: $osdkMetadata,
-  primaryKeyApiName: 'entityId',
+  primaryKeyApiName: 'receiptId',
   primaryKeyType: 'string',
   internalDoNotUseMetadata: {
-    rid: 'ri.InfrastructureAsset',
+    rid: 'ri.Cofog045Receipt',
   },
-} satisfies InfrastructureAsset & { internalDoNotUseMetadata: { rid: string } } as InfrastructureAsset;
+} satisfies Cofog045Receipt & { internalDoNotUseMetadata: { rid: string } } as Cofog045Receipt;

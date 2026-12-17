@@ -1,6 +1,3 @@
-export { advanceInspectionPhase } from './actions/advanceInspectionPhase.js';
-export { escalateStructuralConcern } from './actions/escalateStructuralConcern.js';
-export { logInspectionScan } from './actions/logInspectionScan.js';
-export { proposeStructuralScan } from './actions/proposeStructuralScan.js';
-export { registerRobotUnit } from './actions/registerRobotUnit.js';
-export { scheduleReinspection } from './actions/scheduleReinspection.js';
+export { confirmTaxonomyScheme } from './actions/confirmTaxonomyScheme.js';
+export { recordCrosswalkEdge } from './actions/recordCrosswalkEdge.js';
+export { registerConceptNode } from './actions/registerConceptNode.js';
